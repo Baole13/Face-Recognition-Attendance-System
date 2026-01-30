@@ -1,0 +1,136 @@
+# Face Recognition Attendance System
+
+Hệ thống **Điểm danh bằng Nhận diện Khuôn mặt** được xây dựng theo hướng **AI Engineer – thực tế – dễ mở rộng**, sử dụng Python, OpenCV, Face Recognition và MySQL.
+
+---
+
+## Mục tiêu dự án
+
+* Xây dựng hệ thống điểm danh tự động bằng khuôn mặt qua webcam
+* Mỗi người chỉ được điểm danh **1 lần / ngày**
+* Lưu trữ dữ liệu điểm danh vào **MySQL**
+* Thiết kế theo cấu trúc module, dễ nâng cấp (API, Web, Docker, Cloud)
+
+---
+
+## Công nghệ sử dụng
+
+| Thành phần | Công nghệ                       |
+| ---------- | ------------------------------- |
+| Ngôn ngữ   | Python 3.9+                     |
+| AI         | OpenCV, face_recognition (dlib) |
+| Giao diện  | Streamlit                       |
+| Database   | MySQL                           |
+| IDE        | VS Code                         |
+
+---
+
+## Cấu trúc thư mục
+
+```
+face_attendance/
+│
+├── app.py                 # File chạy chính (Streamlit + Camera)
+│
+├── data/
+│   └── images/            # Ảnh khuôn mặt train (1 người / nhiều ảnh)
+│
+├── src/
+│   ├── attendance.py      # Logic điểm danh
+│   ├── database.py        # Kết nối MySQL
+│   └── face_utils.py      # Encode & nhận diện khuôn mặt
+│
+├── requirements.txt       # Thư viện cần cài
+└── README.md
+```
+
+---
+
+## Thiết kế Cơ sở dữ liệu (MySQL)
+
+### Bảng `students`
+
+| Field | Type     | Mô tả        |
+| ----- | -------- | ------------ |
+| id    | INT (PK) | Mã sinh viên |
+| name  | VARCHAR  | Tên người    |
+
+### Bảng `attendance`
+
+| Field      | Type     | Mô tả             |
+| ---------- | -------- | ----------------- |
+| id         | INT (PK) | ID                |
+| student_id | INT (FK) | Liên kết students |
+| date       | DATE     | Ngày điểm danh    |
+| time       | TIME     | Giờ điểm danh     |
+
+Ràng buộc:
+
+* UNIQUE(student_id, date) → mỗi người 1 lần/ngày
+
+---
+
+## Cài đặt môi trường
+
+### Tạo môi trường ảo (khuyến nghị)
+
+```
+python -m venv venv
+venv\Scripts\activate
+```
+
+### Cài thư viện
+
+```
+pip install -r requirements.txt
+```
+
+### Tạo database
+
+```sql
+CREATE DATABASE face_attendance;
+```
+
+### Tạo user riêng (khuyến nghị)
+
+```sql
+CREATE USER 'face_user'@'localhost' IDENTIFIED BY 'face123';
+GRANT ALL PRIVILEGES ON face_attendance.* TO 'face_user'@'localhost';
+FLUSH PRIVILEGES;
+```
+
+---
+
+## Cách chạy chương trình
+
+```
+streamlit run app.py
+```
+
+Webcam bật → nhận diện khuôn mặt → tự động điểm danh
+
+---
+
+## Luồng hoạt động hệ thống
+
+1. Load ảnh khuôn mặt từ `data/images`
+2. Encode khuôn mặt (face_recognition)
+3. Bật webcam
+4. Detect & compare khuôn mặt real-time
+5. Nếu nhận diện thành công:
+
+   * Kiểm tra đã điểm danh hôm nay chưa
+   * Nếu chưa → lưu MySQL
+
+---
+
+## Hướng phát triển nâng cao
+
+* REST API (FastAPI)
+* Dashboard thống kê (Admin)
+* Deploy Docker
+* Face Anti-Spoofing (chống ảnh giả)
+* Nhận diện nhiều camera
+* Cloud Database
+
+---
